@@ -1,0 +1,61 @@
+@model Customer
+@{ ViewData["Title"] = "Sửa khách hàng"; }
+
+<div class="max-w-2xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/khach-hang" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Sửa khách hàng</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Cập nhật thông tin khách hàng.</p>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="grid sm:grid-cols-2 gap-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div class="sm:col-span-2">
+                <label class="form-label">Họ và tên <span class="text-red-500">*</span></label>
+                <input asp-for="FullName" class="form-input" />
+                <span asp-validation-for="FullName" class="field-error"></span>
+            </div>
+            <div>
+                <label class="form-label">Số điện thoại <span class="text-red-500">*</span></label>
+                <input asp-for="Phone" class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Email</label>
+                <input asp-for="Email" type="email" class="form-input" />
+            </div>
+            <div class="sm:col-span-2">
+                <label class="form-label">Địa chỉ</label>
+                <input asp-for="Address" class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Loại khách hàng</label>
+                <select asp-for="CustomerType" class="form-select">
+                    <option value="0">Vãng lai</option>
+                    <option value="1">Thành viên</option>
+                    <option value="2">Vé tháng</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Mã thẻ</label>
+                <input asp-for="CardNumber" class="form-input" />
+            </div>
+            <div class="sm:col-span-2">
+                <label class="form-label">Ghi chú</label>
+                <textarea asp-for="Note" rows="3" class="form-textarea"></textarea>
+            </div>
+            <div class="flex items-center gap-2">
+                <input asp-for="IsActive" type="checkbox" class="rounded border-slate-300 text-primary-600" />
+                <label asp-for="IsActive" class="text-sm text-slate-600">Đang hoạt động</label>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-2 pt-2 border-t border-slate-100 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Lưu thay đổi</button>
+                <a href="/khach-hang" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

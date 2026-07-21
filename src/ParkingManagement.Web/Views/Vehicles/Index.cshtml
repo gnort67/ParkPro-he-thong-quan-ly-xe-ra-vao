@@ -1,0 +1,109 @@
+@model VehicleListVm
+@{ ViewData["Title"] = "Phương tiện"; }
+
+<div class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Phương tiện</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Danh sách xe đã đăng ký trong hệ thống.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="/phuong-tien/mau-import-csv" class="btn btn-outline"><i class="bi bi-file-earmark-arrow-down"></i> Tải mẫu CSV</a>
+            @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+            {
+                <button type="button" onclick="document.getElementById('import-modal').classList.remove('hidden')" class="btn btn-outline"><i class="bi bi-upload"></i> Nhập CSV</button>
+            }
+            <a href="/phuong-tien/xuat-csv" class="btn btn-outline"><i class="bi bi-download"></i> Xuất CSV</a>
+            <a href="/phuong-tien/them-moi" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm phương tiện</a>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="search" value="@Model.Query.Search" placeholder="Tìm theo biển số, hãng, chủ xe..." class="form-input pl-9" />
+            </div>
+            <select name="vehicleTypeId" class="form-select w-auto">
+                <option value="">Tất cả loại xe</option>
+                @foreach (var t in Model.VehicleTypes)
+                {
+                    <option value="@t.Id" selected="@(Model.VehicleTypeId == t.Id)">@t.Name</option>
+                }
+            </select>
+            <select name="pageSize" data-page-size-select class="form-select w-auto">
+                <option value="10" selected="@(Model.Query.PageSize==10)">10 / trang</option>
+                <option value="20" selected="@(Model.Query.PageSize==20)">20 / trang</option>
+                <option value="50" selected="@(Model.Query.PageSize==50)">50 / trang</option>
+            </select>
+            <button class="btn btn-secondary"><i class="bi bi-funnel"></i> Lọc</button>
+        </form>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full data-table">
+                <thead>
+                    <tr>
+                        <th class="cursor-pointer" onclick="parkproSort('plate')">Biển số <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th>Loại xe</th>
+                        <th>Hãng / Màu</th>
+                        <th>Chủ xe</th>
+                        <th class="cursor-pointer" onclick="parkproSort('date')">Ngày tạo <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th class="text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.Result.Items)
+                    {
+                        <tr>
+                            <td class="font-semibold text-slate-700"><a href="/phuong-tien/chi-tiet/@v.Id" class="hover:text-blue-600">@v.LicensePlate</a></td>
+                            <td>@v.VehicleType?.Name</td>
+                            <td>@v.Brand @(!string.IsNullOrEmpty(v.Color) ? "· " + v.Color : "")</td>
+                            <td>@(v.Customer?.FullName ?? "Khách vãng lai")</td>
+                            <td>@v.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    <a href="/phuong-tien/chi-tiet/@v.Id" class="btn btn-outline btn-sm" data-tooltip="Xem"><i class="bi bi-eye"></i></a>
+                                    <a href="/phuong-tien/sua/@v.Id" class="btn btn-outline btn-sm" data-tooltip="Sửa"><i class="bi bi-pencil"></i></a>
+                                    @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+                                    {
+                                        <form method="post" action="/phuong-tien/xoa/@v.Id" data-confirm="Xóa xe '@v.LicensePlate'?">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-danger btn-sm" data-tooltip="Xóa"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Result.Items.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-slate-400 py-10">Không có phương tiện phù hợp.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-4 pb-4">
+            @await Html.PartialAsync("_Pagination", PageInfo.From(Model.Result))
+        </div>
+    </div>
+</div>
+
+<div id="import-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800">Nhập danh sách phương tiện từ CSV</h3>
+            <button onclick="document.getElementById('import-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <form method="post" action="/phuong-tien/nhap-csv" enctype="multipart/form-data" class="space-y-3">
+            @Html.AntiForgeryToken()
+            <p class="text-xs text-slate-400">Cột VehicleType cần khớp tên loại xe đã tồn tại; CustomerPhone không bắt buộc.</p>
+            <input type="file" name="file" accept=".csv" required class="form-input" />
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="btn btn-primary flex-1"><i class="bi bi-upload"></i> Nhập dữ liệu</button>
+                <button type="button" onclick="document.getElementById('import-modal').classList.add('hidden')" class="btn btn-outline">Hủy</button>
+            </div>
+        </form>
+    </div>
+</div>

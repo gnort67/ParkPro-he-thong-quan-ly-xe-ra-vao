@@ -1,0 +1,109 @@
+@model ParkingSessionListVm
+@{ ViewData["Title"] = "Xe ra / vào"; }
+
+<div class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Xe ra / vào</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Ghi nhận và theo dõi các phiên gửi xe.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="/xe-ra-vao/xuat-csv" class="btn btn-outline"><i class="bi bi-download"></i> Xuất CSV</a>
+            <a href="/xe-ra-vao/xe-vao" class="btn btn-primary"><i class="bi bi-box-arrow-in-right"></i> Ghi nhận xe vào</a>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[200px]">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="search" value="@Model.Query.Search" placeholder="Tìm theo mã vé, biển số..." class="form-input pl-9" />
+            </div>
+            <select name="status" class="form-select w-auto">
+                <option value="">Tất cả trạng thái</option>
+                <option value="0" selected="@(Model.Status == ParkingSessionStatus.InParking)">Đang gửi xe</option>
+                <option value="1" selected="@(Model.Status == ParkingSessionStatus.Completed)">Đã ra khỏi bãi</option>
+                <option value="2" selected="@(Model.Status == ParkingSessionStatus.Cancelled)">Đã huỷ</option>
+            </select>
+            <select name="zoneId" class="form-select w-auto">
+                <option value="">Tất cả khu vực</option>
+                @foreach (var z in Model.Zones)
+                {
+                    <option value="@z.Id" selected="@(Model.ZoneId == z.Id)">@z.Name</option>
+                }
+            </select>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-input w-auto" data-tooltip="Từ ngày" />
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-input w-auto" data-tooltip="Đến ngày" />
+            <select name="pageSize" data-page-size-select class="form-select w-auto">
+                <option value="10" selected="@(Model.Query.PageSize==10)">10 / trang</option>
+                <option value="20" selected="@(Model.Query.PageSize==20)">20 / trang</option>
+                <option value="50" selected="@(Model.Query.PageSize==50)">50 / trang</option>
+            </select>
+            <button class="btn btn-secondary"><i class="bi bi-funnel"></i> Lọc</button>
+        </form>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full data-table">
+                <thead>
+                    <tr>
+                        <th>Mã vé</th>
+                        <th class="cursor-pointer" onclick="parkproSort('plate')">Biển số <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th>Loại xe</th>
+                        <th>Khu vực</th>
+                        <th class="cursor-pointer" onclick="parkproSort('entry')">Giờ vào <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th>Giờ ra</th>
+                        <th>Phí</th>
+                        <th>Trạng thái</th>
+                        <th class="text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Result.Items)
+                    {
+                        <tr>
+                            <td class="font-medium text-slate-700"><a href="/xe-ra-vao/chi-tiet/@s.Id" class="hover:text-blue-600">@s.TicketCode</a></td>
+                            <td class="font-semibold">@s.Vehicle?.LicensePlate</td>
+                            <td>@s.Vehicle?.VehicleType?.Name</td>
+                            <td>@s.Zone?.Name</td>
+                            <td>@s.EntryTime.ToString("HH:mm dd/MM")</td>
+                            <td>@(s.ExitTime?.ToString("HH:mm dd/MM") ?? "-")</td>
+                            <td>@(s.Fee > 0 ? s.Fee.ToString("N0") + " đ" : "-")</td>
+                            <td>
+                                @if (s.Status == ParkingSessionStatus.InParking)
+                                {
+                                    <span class="badge badge-blue"><span class="badge-dot"></span>Đang gửi</span>
+                                }
+                                else if (s.Status == ParkingSessionStatus.Completed)
+                                {
+                                    <span class="badge badge-green"><span class="badge-dot"></span>Đã ra</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-gray"><span class="badge-dot"></span>Đã huỷ</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    @if (s.Status == ParkingSessionStatus.InParking)
+                                    {
+                                        <a href="/xe-ra-vao/xe-ra/@s.Id" class="btn btn-primary btn-sm" data-tooltip="Xe ra"><i class="bi bi-box-arrow-right"></i></a>
+                                    }
+                                    <a href="/xe-ra-vao/chi-tiet/@s.Id" class="btn btn-outline btn-sm" data-tooltip="Xem"><i class="bi bi-eye"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Result.Items.Any())
+                    {
+                        <tr><td colspan="9" class="text-center text-slate-400 py-10">Không có dữ liệu phù hợp.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-4 pb-4">
+            @await Html.PartialAsync("_Pagination", PageInfo.From(Model.Result))
+        </div>
+    </div>
+</div>

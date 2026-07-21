@@ -1,0 +1,50 @@
+@{ ViewData["Title"] = "Ghi nhận xe vào"; }
+@{
+    var vehicles = (List<ParkingManagement.Web.Models.Vehicle>)ViewBag.Vehicles;
+    var zones = (List<ParkingManagement.Web.Models.ParkingZone>)ViewBag.Zones;
+}
+
+<div class="max-w-2xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/xe-ra-vao" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Ghi nhận xe vào bãi</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Chọn xe và khu vực đỗ để bắt đầu phiên gửi xe.</p>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <form method="post" action="/xe-ra-vao/xe-vao" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label">Phương tiện <span class="text-red-500">*</span></label>
+                <select name="vehicleId" required class="form-select">
+                    <option value="">-- Chọn xe theo biển số --</option>
+                    @foreach (var v in vehicles)
+                    {
+                        <option value="@v.Id">@v.LicensePlate - @v.VehicleType?.Name @(v.Brand != null ? "(" + v.Brand + ")" : "")</option>
+                    }
+                </select>
+                <p class="text-xs text-slate-400 mt-1.5">Chưa có xe trong danh sách? <a href="/phuong-tien/them-moi" class="text-blue-600 font-medium">Thêm phương tiện mới</a></p>
+            </div>
+            <div>
+                <label class="form-label">Khu vực đỗ <span class="text-red-500">*</span></label>
+                <select name="zoneId" required class="form-select">
+                    <option value="">-- Chọn khu vực --</option>
+                    @foreach (var z in zones)
+                    {
+                        <option value="@z.Id">@z.Code - @z.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Ghi chú</label>
+                <textarea name="note" rows="2" class="form-textarea" placeholder="Không bắt buộc..."></textarea>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Xác nhận xe vào</button>
+                <a href="/xe-ra-vao" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

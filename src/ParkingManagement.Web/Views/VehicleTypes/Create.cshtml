@@ -1,0 +1,60 @@
+@model VehicleType
+@{ ViewData["Title"] = "Thêm loại xe"; }
+
+<div class="max-w-2xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/loai-xe" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Thêm loại xe</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Tạo loại phương tiện mới và bảng giá áp dụng.</p>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <form asp-action="Create" method="post" class="grid sm:grid-cols-2 gap-4">
+            @Html.AntiForgeryToken()
+            <div class="sm:col-span-2">
+                <label class="form-label">Tên loại xe <span class="text-red-500">*</span></label>
+                <input asp-for="Name" class="form-input" placeholder="Ví dụ: Ô tô 4 chỗ" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+            <div>
+                <label class="form-label">Giá theo giờ (VNĐ) <span class="text-red-500">*</span></label>
+                <input asp-for="HourlyRate" type="number" step="1000" class="form-input" />
+                <span asp-validation-for="HourlyRate" class="field-error"></span>
+            </div>
+            <div>
+                <label class="form-label">Giá theo ngày (VNĐ)</label>
+                <input asp-for="DailyRate" type="number" step="1000" class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Giá theo tháng (VNĐ)</label>
+                <input asp-for="MonthlyRate" type="number" step="1000" class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Biểu tượng</label>
+                <select asp-for="IconKey" class="form-select">
+                    <option value="bike">Xe đạp</option>
+                    <option value="motorbike">Xe máy</option>
+                    <option value="bolt">Xe điện</option>
+                    <option value="car">Ô tô con</option>
+                    <option value="van">Xe khách</option>
+                    <option value="truck">Xe tải</option>
+                </select>
+            </div>
+            <div class="sm:col-span-2">
+                <label class="form-label">Mô tả</label>
+                <textarea asp-for="Description" rows="3" class="form-textarea" placeholder="Mô tả ngắn về loại xe..."></textarea>
+            </div>
+            <div class="flex items-center gap-2">
+                <input asp-for="IsActive" type="checkbox" class="rounded border-slate-300 text-primary-600" />
+                <label asp-for="IsActive" class="text-sm text-slate-600">Đang áp dụng</label>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-2 pt-2 border-t border-slate-100 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Lưu loại xe</button>
+                <a href="/loai-xe" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+@model ParkingSession
+@{
+    ViewData["Title"] = "Xe ra khỏi bãi";
+    var estimatedFee = (decimal)ViewBag.EstimatedFee;
+}
+
+<div class="max-w-2xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/xe-ra-vao" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Xe ra khỏi bãi</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Xác nhận thông tin và lập hóa đơn thanh toán.</p>
+        </div>
+    </div>
+
+    <div class="card p-5 bg-blue-50/40 border-blue-100">
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div><span class="text-slate-400">Mã vé:</span> <span class="font-semibold text-slate-700">@Model.TicketCode</span></div>
+            <div><span class="text-slate-400">Biển số:</span> <span class="font-semibold text-slate-700">@Model.Vehicle?.LicensePlate</span></div>
+            <div><span class="text-slate-400">Loại xe:</span> <span class="font-semibold text-slate-700">@Model.Vehicle?.VehicleType?.Name</span></div>
+            <div><span class="text-slate-400">Khu vực:</span> <span class="font-semibold text-slate-700">@Model.Zone?.Name</span></div>
+            <div><span class="text-slate-400">Giờ vào:</span> <span class="font-semibold text-slate-700">@Model.EntryTime.ToString("HH:mm dd/MM/yyyy")</span></div>
+            <div><span class="text-slate-400">Chủ xe:</span> <span class="font-semibold text-slate-700">@(Model.Vehicle?.Customer?.FullName ?? "Khách vãng lai")</span></div>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <form method="post" action="/xe-ra-vao/xe-ra/@Model.Id" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">Tiền gửi xe (VNĐ) <span class="text-red-500">*</span></label>
+                    <input type="number" name="fee" value="@estimatedFee" step="1000" required class="form-input" />
+                    <p class="text-xs text-slate-400 mt-1">Phí ước tính theo giá/giờ. Có thể điều chỉnh nếu cần.</p>
+                </div>
+                <div>
+                    <label class="form-label">Giảm giá (VNĐ)</label>
+                    <input type="number" name="discount" value="0" step="1000" class="form-input" />
+                </div>
+                <div>
+                    <label class="form-label">Phương thức thanh toán</label>
+                    <select name="paymentMethod" class="form-select">
+                        <option value="0">Tiền mặt</option>
+                        <option value="1">Chuyển khoản</option>
+                        <option value="2">Thẻ / QR</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Ghi chú</label>
+                    <input type="text" name="note" class="form-input" placeholder="Không bắt buộc" />
+                </div>
+            </div>
+            <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Xác nhận xe ra &amp; lập hóa đơn</button>
+                <a href="/xe-ra-vao" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

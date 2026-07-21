@@ -1,0 +1,59 @@
+@model Vehicle
+@{ ViewData["Title"] = "Thêm phương tiện"; }
+
+<div class="max-w-2xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/phuong-tien" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Thêm phương tiện</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Đăng ký xe mới vào hệ thống.</p>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <form asp-action="Create" method="post" class="grid sm:grid-cols-2 gap-4">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label">Biển số xe <span class="text-red-500">*</span></label>
+                <input asp-for="LicensePlate" class="form-input" placeholder="51A-123.45" />
+                <span asp-validation-for="LicensePlate" class="field-error"></span>
+            </div>
+            <div>
+                <label class="form-label">Loại xe <span class="text-red-500">*</span></label>
+                <select asp-for="VehicleTypeId" class="form-select">
+                    @foreach (var t in (List<VehicleType>)ViewBag.VehicleTypes)
+                    {
+                        <option value="@t.Id">@t.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Hãng xe</label>
+                <input asp-for="Brand" class="form-input" placeholder="Ví dụ: Honda" />
+            </div>
+            <div>
+                <label class="form-label">Màu sắc</label>
+                <input asp-for="Color" class="form-input" placeholder="Ví dụ: Đen" />
+            </div>
+            <div class="sm:col-span-2">
+                <label class="form-label">Chủ xe (khách hàng)</label>
+                <select asp-for="CustomerId" class="form-select">
+                    <option value="">-- Khách vãng lai --</option>
+                    @foreach (var c in (List<Customer>)ViewBag.Customers)
+                    {
+                        <option value="@c.Id">@c.FullName - @c.Phone</option>
+                    }
+                </select>
+            </div>
+            <div class="sm:col-span-2">
+                <label class="form-label">Ghi chú</label>
+                <textarea asp-for="Note" rows="3" class="form-textarea"></textarea>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-2 pt-2 border-t border-slate-100 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Lưu phương tiện</button>
+                <a href="/phuong-tien" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

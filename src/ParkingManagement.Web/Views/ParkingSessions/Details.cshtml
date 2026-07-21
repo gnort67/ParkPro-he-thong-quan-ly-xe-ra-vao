@@ -1,0 +1,61 @@
+@model ParkingSession
+@{ ViewData["Title"] = "Chi tiết phiên gửi xe"; }
+
+<div class="max-w-3xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/xe-ra-vao" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div class="flex-1">
+            <h1 class="text-xl font-bold text-slate-800">Vé @Model.TicketCode</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Chi tiết phiên gửi xe.</p>
+        </div>
+        @if (Model.Status == ParkingSessionStatus.InParking)
+        {
+            <a href="/xe-ra-vao/xe-ra/@Model.Id" class="btn btn-primary"><i class="bi bi-box-arrow-right"></i> Xe ra</a>
+            @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+            {
+                <form method="post" action="/xe-ra-vao/huy/@Model.Id" data-confirm="Huỷ phiên gửi xe này?">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-danger"><i class="bi bi-x-circle"></i> Huỷ</button>
+                </form>
+            }
+        }
+        else if (Model.Invoice != null)
+        {
+            <a href="/hoa-don/chi-tiet/@Model.Invoice.Id" class="btn btn-outline"><i class="bi bi-receipt"></i> Xem hóa đơn</a>
+        }
+    </div>
+
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-5">
+            <span class="text-sm text-slate-400">Trạng thái</span>
+            @if (Model.Status == ParkingSessionStatus.InParking)
+            {
+                <span class="badge badge-blue"><span class="badge-dot"></span>Đang gửi xe</span>
+            }
+            else if (Model.Status == ParkingSessionStatus.Completed)
+            {
+                <span class="badge badge-green"><span class="badge-dot"></span>Đã ra khỏi bãi</span>
+            }
+            else
+            {
+                <span class="badge badge-gray"><span class="badge-dot"></span>Đã huỷ</span>
+            }
+        </div>
+
+        <dl class="grid sm:grid-cols-2 gap-5 text-sm">
+            <div><dt class="text-slate-400 text-xs mb-1">Biển số xe</dt><dd class="font-semibold text-slate-700 text-base">@Model.Vehicle?.LicensePlate</dd></div>
+            <div><dt class="text-slate-400 text-xs mb-1">Loại xe</dt><dd class="font-medium text-slate-700">@Model.Vehicle?.VehicleType?.Name</dd></div>
+            <div><dt class="text-slate-400 text-xs mb-1">Chủ xe</dt><dd class="font-medium text-slate-700">@(Model.Vehicle?.Customer?.FullName ?? "Khách vãng lai")</dd></div>
+            <div><dt class="text-slate-400 text-xs mb-1">Khu vực đỗ</dt><dd class="font-medium text-slate-700">@Model.Zone?.Code - @Model.Zone?.Name</dd></div>
+            <div><dt class="text-slate-400 text-xs mb-1">Thời gian vào</dt><dd class="font-medium text-slate-700">@Model.EntryTime.ToString("HH:mm dd/MM/yyyy")</dd></div>
+            <div><dt class="text-slate-400 text-xs mb-1">Thời gian ra</dt><dd class="font-medium text-slate-700">@(Model.ExitTime?.ToString("HH:mm dd/MM/yyyy") ?? "-")</dd></div>
+            <div><dt class="text-slate-400 text-xs mb-1">Nhân viên trực vào</dt><dd class="font-medium text-slate-700">@(Model.EntryStaffName ?? "-")</dd></div>
+            <div><dt class="text-slate-400 text-xs mb-1">Nhân viên trực ra</dt><dd class="font-medium text-slate-700">@(Model.ExitStaffName ?? "-")</dd></div>
+            <div><dt class="text-slate-400 text-xs mb-1">Phí gửi xe</dt><dd class="font-semibold text-slate-800">@Model.Fee.ToString("N0") đ</dd></div>
+            @if (!string.IsNullOrEmpty(Model.Note))
+            {
+                <div class="sm:col-span-2"><dt class="text-slate-400 text-xs mb-1">Ghi chú</dt><dd class="font-medium text-slate-700">@Model.Note</dd></div>
+            }
+        </dl>
+    </div>
+</div>

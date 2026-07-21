@@ -1,0 +1,93 @@
+@model ZoneListVm
+@{ ViewData["Title"] = "Khu vực đỗ xe"; }
+
+<div class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Khu vực đỗ xe</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Quản lý các khu vực, tầng bãi đỗ và sức chứa.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="/khu-vuc/xuat-csv" class="btn btn-outline"><i class="bi bi-download"></i> Xuất CSV</a>
+            @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+            {
+                <a href="/khu-vuc/them-moi" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm khu vực</a>
+            }
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="search" value="@Model.Query.Search" placeholder="Tìm theo tên hoặc mã khu vực..." class="form-input pl-9" />
+            </div>
+            <select name="pageSize" data-page-size-select class="form-select w-auto">
+                <option value="10" selected="@(Model.Query.PageSize==10)">10 / trang</option>
+                <option value="20" selected="@(Model.Query.PageSize==20)">20 / trang</option>
+                <option value="50" selected="@(Model.Query.PageSize==50)">50 / trang</option>
+            </select>
+            <button class="btn btn-secondary"><i class="bi bi-funnel"></i> Lọc</button>
+        </form>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        @foreach (var z in Model.Result.Items)
+        {
+            var occupied = Model.CurrentCounts.GetValueOrDefault(z.Id, 0);
+            var pct = z.Capacity > 0 ? Math.Min(100, Math.Round((double)occupied / z.Capacity * 100)) : 0;
+            var barColor = pct >= 90 ? "bg-red-500" : pct >= 70 ? "bg-amber-500" : "bg-emerald-500";
+            <div class="card p-5">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <span class="badge badge-blue mb-2"><span class="badge-dot"></span>@z.Code</span>
+                        <p class="font-semibold text-slate-800">@z.Name</p>
+                        <p class="text-xs text-slate-400">@z.Location</p>
+                    </div>
+                    @if (z.IsActive)
+                    {
+                        <span class="badge badge-green"><span class="badge-dot"></span>Hoạt động</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-gray"><span class="badge-dot"></span>Tạm ngưng</span>
+                    }
+                </div>
+                <div class="mb-3">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="text-slate-500">Sức chứa</span>
+                        <span class="font-medium text-slate-600">@occupied/@z.Capacity xe</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full @barColor" style="width:@(pct)%"></div>
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(z.Note))
+                {
+                    <p class="text-xs text-slate-400 mb-3"><i class="bi bi-info-circle"></i> @z.Note</p>
+                }
+                <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                    @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+                    {
+                        <a href="/khu-vuc/sua/@z.Id" class="btn btn-outline btn-sm flex-1"><i class="bi bi-pencil"></i> Sửa</a>
+                    }
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <form method="post" action="/khu-vuc/xoa/@z.Id" data-confirm="Xóa khu vực '@z.Name'?" class="flex-1">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-danger btn-sm w-full"><i class="bi bi-trash"></i> Xóa</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+        @if (!Model.Result.Items.Any())
+        {
+            <div class="col-span-full text-center text-slate-400 py-16 card">Không có khu vực nào phù hợp.</div>
+        }
+    </div>
+
+    <div class="card p-4">
+        @await Html.PartialAsync("_Pagination", PageInfo.From(Model.Result))
+    </div>
+</div>

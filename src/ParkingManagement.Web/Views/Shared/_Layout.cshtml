@@ -1,0 +1,208 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <title>@ViewData["Title"] - ParkPro | Quản lý bãi xe</title>
+
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/favicon/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/favicon/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/favicon/apple-touch-icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="flex min-h-screen text-slate-700 antialiased">
+
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        string NavClass(string controllerName) => currentController.Equals(controllerName, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+    }
+
+    <div class="sidebar-overlay hidden fixed inset-0 bg-slate-900/40 z-40 lg:hidden" id="sidebar-overlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen border-r border-slate-100 flex flex-col z-50">
+        <div class="flex items-center gap-3 px-5 h-[68px] border-b border-slate-100 shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center text-white shrink-0" style="background-color:#2563eb;">
+                <i class="bi bi-p-square-fill text-lg"></i>
+            </div>
+            <div class="sidebar-brand-text leading-tight">
+                <p class="font-bold text-slate-800 text-[15px]">ParkPro</p>
+                <p class="text-[11px] text-slate-400 -mt-0.5">Quản lý bãi xe</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+            <div>
+                <p class="sidebar-section-title px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tổng quan</p>
+                <div class="space-y-1">
+                    <a href="/" class="@NavClass("Dashboard")" data-tooltip="Tổng quan">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span class="sidebar-label">Tổng quan</span>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <p class="sidebar-section-title px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Vận hành</p>
+                <div class="space-y-1">
+                    <a href="/xe-ra-vao" class="@NavClass("ParkingSessions")" data-tooltip="Xe ra vào">
+                        <i class="bi bi-arrow-left-right"></i>
+                        <span class="sidebar-label">Xe ra / vào</span>
+                    </a>
+                    <a href="/phuong-tien" class="@NavClass("Vehicles")" data-tooltip="Phương tiện">
+                        <i class="bi bi-car-front-fill"></i>
+                        <span class="sidebar-label">Phương tiện</span>
+                    </a>
+                    <a href="/khach-hang" class="@NavClass("Customers")" data-tooltip="Khách hàng">
+                        <i class="bi bi-people-fill"></i>
+                        <span class="sidebar-label">Khách hàng</span>
+                    </a>
+                    <a href="/hoa-don" class="@NavClass("Invoices")" data-tooltip="Hóa đơn">
+                        <i class="bi bi-receipt"></i>
+                        <span class="sidebar-label">Hóa đơn</span>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <p class="sidebar-section-title px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Cấu hình bãi xe</p>
+                <div class="space-y-1">
+                    <a href="/khu-vuc" class="@NavClass("Zones")" data-tooltip="Khu vực">
+                        <i class="bi bi-signpost-split-fill"></i>
+                        <span class="sidebar-label">Khu vực đỗ xe</span>
+                    </a>
+                    <a href="/loai-xe" class="@NavClass("VehicleTypes")" data-tooltip="Loại xe & bảng giá">
+                        <i class="bi bi-tags-fill"></i>
+                        <span class="sidebar-label">Loại xe &amp; bảng giá</span>
+                    </a>
+                </div>
+            </div>
+
+            @if (User.IsInRole(RoleNames.Admin))
+            {
+                <div>
+                    <p class="sidebar-section-title px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Quản trị</p>
+                    <div class="space-y-1">
+                        <a href="/nguoi-dung" class="@NavClass("Users")" data-tooltip="Người dùng">
+                            <i class="bi bi-person-badge-fill"></i>
+                            <span class="sidebar-label">Người dùng &amp; phân quyền</span>
+                        </a>
+                    </div>
+                </div>
+            }
+        </nav>
+
+        <div class="border-t border-slate-100 p-3">
+            <button id="btn-toggle-collapse" class="hidden lg:flex nav-link w-full" data-tooltip="Thu gọn menu">
+                <i class="bi bi-layout-sidebar-inset"></i>
+                <span class="sidebar-label">Thu gọn menu</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div id="main-wrapper" class="flex-1 min-w-0 min-h-screen flex flex-col">
+
+        <!-- TOPBAR -->
+        <header id="topbar" class="sticky top-0 z-30 h-[68px] backdrop-blur flex items-center gap-3 px-4 lg:px-6">
+            <button id="btn-toggle-mobile" class="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
+                <i class="bi bi-list text-xl"></i>
+            </button>
+
+            <div class="hidden md:flex items-center gap-2 text-sm text-slate-400">
+                <span id="live-clock" class="font-medium text-slate-500"></span>
+            </div>
+
+            <button id="btn-table-density" data-tooltip="Đổi mật độ hiển thị bảng" class="hidden sm:flex w-9 h-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
+                <i class="bi bi-list-ul"></i>
+            </button>
+
+            <div class="flex-1"></div>
+
+            @if (SignInManager.IsSignedIn(User))
+            {
+                var user = await UserManager.GetUserAsync(User);
+                var roles = user != null ? await UserManager.GetRolesAsync(user) : new List<string>();
+                var roleLabel = roles.FirstOrDefault() switch
+                {
+                    RoleNames.Admin => "Quản trị viên",
+                    RoleNames.Manager => "Quản lý",
+                    RoleNames.Staff => "Nhân viên",
+                    _ => "Người dùng"
+                };
+
+                <div class="relative">
+                    <button data-dropdown-trigger="user-menu" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl hover:bg-slate-100 transition">
+                        <div class="w-9 h-9 rounded-full bg-primary-600 text-white flex items-center justify-center font-semibold text-sm" style="background-color:#2563eb;">
+                            @(user?.FullName?.Substring(0,1).ToUpper() ?? "U")
+                        </div>
+                        <div class="hidden sm:block text-left leading-tight">
+                            <p class="text-sm font-semibold text-slate-700">@user?.FullName</p>
+                            <p class="text-[11px] text-slate-400">@roleLabel</p>
+                        </div>
+                        <i class="bi bi-chevron-down text-xs text-slate-400"></i>
+                    </button>
+                    <div data-dropdown-menu="user-menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-100 py-2 z-40">
+                        <a href="/tai-khoan/ho-so" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">
+                            <i class="bi bi-person-circle text-base"></i> Hồ sơ cá nhân
+                        </a>
+                        <div class="my-1 border-t border-slate-100"></div>
+                        <form method="post" action="/tai-khoan/dang-xuat">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                <i class="bi bi-box-arrow-right text-base"></i> Đăng xuất
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </header>
+
+        @{
+            var successMsg = TempData["Success"] as string;
+            var errorMsg = TempData["Error"] as string;
+        }
+        <div class="px-4 lg:px-6 pt-4 space-y-2">
+            @if (!string.IsNullOrEmpty(successMsg))
+            {
+                <div data-toast class="transition-all duration-300 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium px-4 py-3 rounded-xl">
+                    <i class="bi bi-check-circle-fill text-base"></i>
+                    <span>@successMsg</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(errorMsg))
+            {
+                <div data-toast class="transition-all duration-300 flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl">
+                    <i class="bi bi-exclamation-triangle-fill text-base"></i>
+                    <span>@errorMsg</span>
+                </div>
+            }
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <main class="flex-1 px-4 lg:px-6 py-5 fade-in">
+            @RenderBody()
+        </main>
+
+        <footer class="no-print px-6 py-4 text-center text-xs text-slate-400">
+            ParkPro &copy; @DateTime.Now.Year - Hệ thống quản lý bãi xe ra vào
+        </footer>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

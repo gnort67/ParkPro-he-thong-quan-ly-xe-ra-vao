@@ -1,0 +1,111 @@
+@model VehicleTypeListVm
+@{
+    ViewData["Title"] = "Loại xe & bảng giá";
+    var icons = new Dictionary<string,string> {
+        {"bike","bi-bicycle"}, {"motorbike","bi-scooter"}, {"bolt","bi-lightning-charge-fill"},
+        {"car","bi-car-front-fill"}, {"van","bi-truck-front-fill"}, {"truck","bi-truck"}
+    };
+}
+
+<div class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Loại xe &amp; bảng giá</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Quản lý các loại phương tiện và mức giá gửi xe tương ứng.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="/loai-xe/xuat-csv" class="btn btn-outline"><i class="bi bi-download"></i> Xuất CSV</a>
+            @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+            {
+                <a href="/loai-xe/them-moi" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm loại xe</a>
+            }
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="search" value="@Model.Query.Search" placeholder="Tìm theo tên loại xe..." class="form-input pl-9" />
+            </div>
+            <select name="pageSize" data-page-size-select class="form-select w-auto">
+                <option value="10" selected="@(Model.Query.PageSize==10)">10 / trang</option>
+                <option value="20" selected="@(Model.Query.PageSize==20)">20 / trang</option>
+                <option value="50" selected="@(Model.Query.PageSize==50)">50 / trang</option>
+            </select>
+            <button class="btn btn-secondary"><i class="bi bi-funnel"></i> Lọc</button>
+        </form>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full data-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th class="cursor-pointer" onclick="parkproSort('name')">Tên loại xe <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th class="cursor-pointer" onclick="parkproSort('hourly')">Giá / giờ <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th>Giá / ngày</th>
+                        <th>Giá / tháng</th>
+                        <th>Trạng thái</th>
+                        <th class="text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Result.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                                    <i class="bi @(icons.GetValueOrDefault(t.IconKey, "bi-car-front-fill"))"></i>
+                                </div>
+                            </td>
+                            <td class="font-medium text-slate-700">
+                                @t.Name
+                                @if (!string.IsNullOrEmpty(t.Description))
+                                {
+                                    <p class="text-xs text-slate-400 font-normal">@t.Description</p>
+                                }
+                            </td>
+                            <td>@t.HourlyRate.ToString("N0") đ</td>
+                            <td>@t.DailyRate.ToString("N0") đ</td>
+                            <td>@t.MonthlyRate.ToString("N0") đ</td>
+                            <td>
+                                @if (t.IsActive)
+                                {
+                                    <span class="badge badge-green"><span class="badge-dot"></span>Áp dụng</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-gray"><span class="badge-dot"></span>Tạm ngưng</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+                                    {
+                                        <a href="/loai-xe/sua/@t.Id" class="btn btn-outline btn-sm" data-tooltip="Sửa"><i class="bi bi-pencil"></i></a>
+                                    }
+                                    @if (User.IsInRole(RoleNames.Admin))
+                                    {
+                                        <form method="post" action="/loai-xe/xoa/@t.Id" data-confirm="Xóa loại xe '@t.Name'? Hành động không thể hoàn tác.">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-danger btn-sm" data-tooltip="Xóa"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Result.Items.Any())
+                    {
+                        <tr><td colspan="7" class="text-center text-slate-400 py-10">Không có dữ liệu phù hợp.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-4 pb-4">
+            @await Html.PartialAsync("_Pagination", PageInfo.From(Model.Result))
+        </div>
+    </div>
+</div>

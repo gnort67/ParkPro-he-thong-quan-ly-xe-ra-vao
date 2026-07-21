@@ -1,0 +1,126 @@
+@model CustomerListVm
+@{
+    ViewData["Title"] = "Khách hàng";
+    var typeLabels = new Dictionary<CustomerType,string> { {CustomerType.Walkin,"Vãng lai"}, {CustomerType.Member,"Thành viên"}, {CustomerType.Monthly,"Vé tháng"} };
+    var typeBadge = new Dictionary<CustomerType,string> { {CustomerType.Walkin,"badge-gray"}, {CustomerType.Member,"badge-blue"}, {CustomerType.Monthly,"badge-green"} };
+}
+
+<div class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Khách hàng</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Quản lý thông tin khách hàng vãng lai, thành viên và vé tháng.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="/khach-hang/mau-import-csv" class="btn btn-outline"><i class="bi bi-file-earmark-arrow-down"></i> Tải mẫu CSV</a>
+            @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+            {
+                <button type="button" onclick="document.getElementById('import-modal').classList.remove('hidden')" class="btn btn-outline"><i class="bi bi-upload"></i> Nhập CSV</button>
+            }
+            <a href="/khach-hang/xuat-csv" class="btn btn-outline"><i class="bi bi-download"></i> Xuất CSV</a>
+            <a href="/khach-hang/them-moi" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm khách hàng</a>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="search" value="@Model.Query.Search" placeholder="Tìm theo tên, SĐT, email..." class="form-input pl-9" />
+            </div>
+            <select name="customerType" class="form-select w-auto">
+                <option value="">Tất cả loại khách</option>
+                @foreach (var t in typeLabels)
+                {
+                    <option value="@((int)t.Key)" selected="@(Model.CustomerType == t.Key)">@t.Value</option>
+                }
+            </select>
+            <select name="pageSize" data-page-size-select class="form-select w-auto">
+                <option value="10" selected="@(Model.Query.PageSize==10)">10 / trang</option>
+                <option value="20" selected="@(Model.Query.PageSize==20)">20 / trang</option>
+                <option value="50" selected="@(Model.Query.PageSize==50)">50 / trang</option>
+            </select>
+            <button class="btn btn-secondary"><i class="bi bi-funnel"></i> Lọc</button>
+        </form>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full data-table">
+                <thead>
+                    <tr>
+                        <th class="cursor-pointer" onclick="parkproSort('name')">Họ tên <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th>Số điện thoại</th>
+                        <th>Email</th>
+                        <th>Loại khách hàng</th>
+                        <th class="cursor-pointer" onclick="parkproSort('date')">Ngày đăng ký <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th>Trạng thái</th>
+                        <th class="text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Result.Items)
+                    {
+                        <tr>
+                            <td class="font-medium text-slate-700">
+                                <a href="/khach-hang/chi-tiet/@c.Id" class="hover:text-blue-600">@c.FullName</a>
+                            </td>
+                            <td>@c.Phone</td>
+                            <td>@c.Email</td>
+                            <td><span class="badge @typeBadge[c.CustomerType]"><span class="badge-dot"></span>@typeLabels[c.CustomerType]</span></td>
+                            <td>@c.RegisteredDate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (c.IsActive)
+                                {
+                                    <span class="badge badge-green"><span class="badge-dot"></span>Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-gray"><span class="badge-dot"></span>Ngừng</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    <a href="/khach-hang/chi-tiet/@c.Id" class="btn btn-outline btn-sm" data-tooltip="Xem"><i class="bi bi-eye"></i></a>
+                                    <a href="/khach-hang/sua/@c.Id" class="btn btn-outline btn-sm" data-tooltip="Sửa"><i class="bi bi-pencil"></i></a>
+                                    @if (User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin))
+                                    {
+                                        <form method="post" action="/khach-hang/xoa/@c.Id" data-confirm="Xóa khách hàng '@c.FullName'?">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-danger btn-sm" data-tooltip="Xóa"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Result.Items.Any())
+                    {
+                        <tr><td colspan="7" class="text-center text-slate-400 py-10">Không có khách hàng phù hợp.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-4 pb-4">
+            @await Html.PartialAsync("_Pagination", PageInfo.From(Model.Result))
+        </div>
+    </div>
+</div>
+
+<div id="import-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800">Nhập danh sách khách hàng từ CSV</h3>
+            <button onclick="document.getElementById('import-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <form method="post" action="/khach-hang/nhap-csv" enctype="multipart/form-data" class="space-y-3">
+            @Html.AntiForgeryToken()
+            <p class="text-xs text-slate-400">Tải tệp mẫu CSV trước để đảm bảo đúng định dạng cột dữ liệu.</p>
+            <input type="file" name="file" accept=".csv" required class="form-input" />
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="btn btn-primary flex-1"><i class="bi bi-upload"></i> Nhập dữ liệu</button>
+                <button type="button" onclick="document.getElementById('import-modal').classList.add('hidden')" class="btn btn-outline">Hủy</button>
+            </div>
+        </form>
+    </div>
+</div>

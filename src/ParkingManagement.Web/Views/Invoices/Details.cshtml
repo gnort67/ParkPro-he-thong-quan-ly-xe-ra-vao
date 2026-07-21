@@ -1,0 +1,80 @@
+@model Invoice
+@{ ViewData["Title"] = "Chi tiết hóa đơn"; }
+
+<div class="max-w-3xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/hoa-don" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div class="flex-1">
+            <h1 class="text-xl font-bold text-slate-800">Hóa đơn @Model.InvoiceCode</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Chi tiết hóa đơn thu phí gửi xe.</p>
+        </div>
+        <a href="/hoa-don/chi-tiet/@Model.Id/xuat-pdf" class="btn btn-primary no-print"><i class="bi bi-file-earmark-pdf"></i> Xuất PDF</a>
+        @if ((User.IsInRole(RoleNames.Manager) || User.IsInRole(RoleNames.Admin)) && Model.Status == PaymentStatus.Unpaid)
+        {
+            <form method="post" action="/hoa-don/danh-dau-da-thanh-toan/@Model.Id" class="no-print">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-secondary"><i class="bi bi-check2-circle"></i> Đánh dấu đã thanh toán</button>
+            </form>
+        }
+    </div>
+
+    <div class="card p-6" id="invoice-print-area">
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-dashed border-slate-200">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-primary-600 flex items-center justify-center text-white" style="background-color:#2563eb;">
+                    <i class="bi bi-p-square-fill text-lg"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-slate-800">ParkPro</p>
+                    <p class="text-xs text-slate-400">Hệ thống quản lý bãi xe</p>
+                </div>
+            </div>
+            @if (Model.Status == PaymentStatus.Paid)
+            {
+                <span class="badge badge-green text-sm"><span class="badge-dot"></span>Đã thanh toán</span>
+            }
+            else if (Model.Status == PaymentStatus.Unpaid)
+            {
+                <span class="badge badge-yellow text-sm"><span class="badge-dot"></span>Chưa thanh toán</span>
+            }
+            else
+            {
+                <span class="badge badge-gray text-sm"><span class="badge-dot"></span>Đã huỷ</span>
+            }
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-6 mb-6">
+            <div>
+                <p class="text-xs text-slate-400 font-semibold uppercase mb-2">Thông tin phiên gửi xe</p>
+                <dl class="space-y-1.5 text-sm">
+                    <div class="flex justify-between"><dt class="text-slate-400">Mã vé</dt><dd class="font-medium text-slate-700">@Model.ParkingSession?.TicketCode</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-400">Biển số xe</dt><dd class="font-medium text-slate-700">@Model.ParkingSession?.Vehicle?.LicensePlate</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-400">Loại xe</dt><dd class="font-medium text-slate-700">@Model.ParkingSession?.Vehicle?.VehicleType?.Name</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-400">Khu vực đỗ</dt><dd class="font-medium text-slate-700">@Model.ParkingSession?.Zone?.Name</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-400">Giờ vào</dt><dd class="font-medium text-slate-700">@Model.ParkingSession?.EntryTime.ToString("HH:mm dd/MM/yyyy")</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-400">Giờ ra</dt><dd class="font-medium text-slate-700">@(Model.ParkingSession?.ExitTime?.ToString("HH:mm dd/MM/yyyy") ?? "-")</dd></div>
+                </dl>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400 font-semibold uppercase mb-2">Thông tin khách hàng</p>
+                <dl class="space-y-1.5 text-sm">
+                    <div class="flex justify-between"><dt class="text-slate-400">Khách hàng</dt><dd class="font-medium text-slate-700">@(Model.Customer?.FullName ?? "Khách vãng lai")</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-400">Điện thoại</dt><dd class="font-medium text-slate-700">@(Model.Customer?.Phone ?? "-")</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-400">Ngày lập hóa đơn</dt><dd class="font-medium text-slate-700">@Model.IssuedDate.ToString("HH:mm dd/MM/yyyy")</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-400">Người lập</dt><dd class="font-medium text-slate-700">@(Model.IssuedBy ?? "-")</dd></div>
+                </dl>
+            </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 p-5 space-y-2">
+            <div class="flex justify-between text-sm"><span class="text-slate-500">Tiền gửi xe</span><span class="font-medium text-slate-700">@Model.Amount.ToString("N0") đ</span></div>
+            <div class="flex justify-between text-sm"><span class="text-slate-500">Giảm giá</span><span class="font-medium text-slate-700">- @Model.Discount.ToString("N0") đ</span></div>
+            <div class="flex justify-between pt-2 border-t border-slate-200"><span class="font-bold text-slate-800">Tổng thanh toán</span><span class="font-bold text-blue-600 text-lg">@Model.TotalAmount.ToString("N0") đ</span></div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Note))
+        {
+            <p class="text-sm text-slate-500 mt-4"><i class="bi bi-sticky"></i> @Model.Note</p>
+        }
+    </div>
+</div>

@@ -1,0 +1,50 @@
+@model ParkingZone
+@{ ViewData["Title"] = "Thêm khu vực"; }
+
+<div class="max-w-2xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/khu-vuc" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Thêm khu vực đỗ xe</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Tạo khu vực / tầng bãi đỗ mới.</p>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <form asp-action="Create" method="post" class="grid sm:grid-cols-2 gap-4">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label">Mã khu vực <span class="text-red-500">*</span></label>
+                <input asp-for="Code" class="form-input" placeholder="Ví dụ: A1" />
+                <span asp-validation-for="Code" class="field-error"></span>
+            </div>
+            <div>
+                <label class="form-label">Sức chứa (số xe) <span class="text-red-500">*</span></label>
+                <input asp-for="Capacity" type="number" min="1" class="form-input" />
+                <span asp-validation-for="Capacity" class="field-error"></span>
+            </div>
+            <div class="sm:col-span-2">
+                <label class="form-label">Tên khu vực <span class="text-red-500">*</span></label>
+                <input asp-for="Name" class="form-input" placeholder="Ví dụ: Khu A1 - Sân trước" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+            <div class="sm:col-span-2">
+                <label class="form-label">Vị trí / Tầng</label>
+                <input asp-for="Location" class="form-input" placeholder="Ví dụ: Tầng hầm B1" />
+            </div>
+            <div class="sm:col-span-2">
+                <label class="form-label">Ghi chú</label>
+                <textarea asp-for="Note" rows="3" class="form-textarea"></textarea>
+            </div>
+            <div class="flex items-center gap-2">
+                <input asp-for="IsActive" type="checkbox" class="rounded border-slate-300 text-primary-600" />
+                <label asp-for="IsActive" class="text-sm text-slate-600">Đang hoạt động</label>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-2 pt-2 border-t border-slate-100 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Lưu khu vực</button>
+                <a href="/khu-vuc" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

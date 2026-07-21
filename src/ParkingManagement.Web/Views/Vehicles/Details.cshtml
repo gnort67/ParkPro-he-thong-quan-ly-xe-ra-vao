@@ -1,0 +1,72 @@
+@model Vehicle
+@{ ViewData["Title"] = "Chi tiết phương tiện"; }
+
+<div class="max-w-4xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/phuong-tien" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div class="flex-1">
+            <h1 class="text-xl font-bold text-slate-800">@Model.LicensePlate</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Thông tin phương tiện và lịch sử gửi xe.</p>
+        </div>
+        <a href="/phuong-tien/sua/@Model.Id" class="btn btn-outline"><i class="bi bi-pencil"></i> Sửa</a>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+        <div class="card p-5 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mx-auto mb-2">
+                <i class="bi bi-car-front-fill"></i>
+            </div>
+            <p class="font-bold text-slate-800">@Model.VehicleType?.Name</p>
+            <p class="text-xs text-slate-400">Loại xe</p>
+        </div>
+        <div class="card p-5 sm:col-span-2">
+            <dl class="grid sm:grid-cols-2 gap-4 text-sm">
+                <div><dt class="text-slate-400 text-xs mb-1">Hãng xe</dt><dd class="font-medium text-slate-700">@(Model.Brand ?? "-")</dd></div>
+                <div><dt class="text-slate-400 text-xs mb-1">Màu sắc</dt><dd class="font-medium text-slate-700">@(Model.Color ?? "-")</dd></div>
+                <div><dt class="text-slate-400 text-xs mb-1">Chủ xe</dt><dd class="font-medium text-slate-700">@(Model.Customer?.FullName ?? "Khách vãng lai")</dd></div>
+                <div><dt class="text-slate-400 text-xs mb-1">SĐT chủ xe</dt><dd class="font-medium text-slate-700">@(Model.Customer?.Phone ?? "-")</dd></div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100">
+            <h2 class="font-semibold text-slate-800">Lịch sử gửi xe (@Model.ParkingSessions.Count)</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full data-table">
+                <thead><tr><th>Mã vé</th><th>Khu vực</th><th>Giờ vào</th><th>Giờ ra</th><th>Phí</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.ParkingSessions.OrderByDescending(s => s.EntryTime))
+                    {
+                        <tr>
+                            <td class="font-medium text-slate-700"><a href="/xe-ra-vao/chi-tiet/@s.Id" class="hover:text-blue-600">@s.TicketCode</a></td>
+                            <td>@s.Zone?.Name</td>
+                            <td>@s.EntryTime.ToString("HH:mm dd/MM/yyyy")</td>
+                            <td>@(s.ExitTime?.ToString("HH:mm dd/MM/yyyy") ?? "-")</td>
+                            <td>@s.Fee.ToString("N0") đ</td>
+                            <td>
+                                @if (s.Status == ParkingSessionStatus.InParking)
+                                {
+                                    <span class="badge badge-blue"><span class="badge-dot"></span>Đang gửi</span>
+                                }
+                                else if (s.Status == ParkingSessionStatus.Completed)
+                                {
+                                    <span class="badge badge-green"><span class="badge-dot"></span>Đã ra</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-gray"><span class="badge-dot"></span>Đã huỷ</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.ParkingSessions.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-slate-400 py-8">Chưa có lịch sử gửi xe.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

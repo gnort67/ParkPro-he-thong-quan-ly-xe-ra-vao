@@ -1,0 +1,58 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Sửa tài khoản";
+    var currentRole = (string)ViewBag.CurrentRole;
+}
+
+<div class="max-w-2xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/nguoi-dung" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Sửa tài khoản</h1>
+            <p class="text-sm text-slate-400 mt-0.5">@Model.Email</p>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <form method="post" action="/nguoi-dung/sua/@Model.Id" class="grid sm:grid-cols-2 gap-4">
+            @Html.AntiForgeryToken()
+            <div class="sm:col-span-2">
+                <label class="form-label">Họ và tên <span class="text-red-500">*</span></label>
+                <input type="text" name="fullName" value="@Model.FullName" required class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Chức vụ</label>
+                <input type="text" name="position" value="@Model.Position" class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Vai trò</label>
+                <select name="role" class="form-select">
+                    <option value="Staff" selected="@(currentRole == "Staff")">Nhân viên</option>
+                    <option value="Manager" selected="@(currentRole == "Manager")">Quản lý</option>
+                    <option value="Admin" selected="@(currentRole == "Admin")">Quản trị viên</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-2 sm:col-span-2">
+                <input type="checkbox" name="isActive" value="true" class="rounded border-slate-300 text-primary-600" checked="@Model.IsActive" />
+                <label class="text-sm text-slate-600">Tài khoản đang hoạt động</label>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-2 pt-2 border-t border-slate-100 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Lưu thay đổi</button>
+                <a href="/nguoi-dung" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card p-6">
+        <h2 class="font-semibold text-slate-800 mb-4">Đặt lại mật khẩu</h2>
+        <form method="post" action="/nguoi-dung/dat-lai-mat-khau/@Model.Id" class="flex flex-wrap items-end gap-3">
+            @Html.AntiForgeryToken()
+            <div class="flex-1 min-w-[200px]">
+                <label class="form-label">Mật khẩu mới</label>
+                <input type="password" name="newPassword" required minlength="6" class="form-input" />
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-key"></i> Đặt lại</button>
+        </form>
+    </div>
+</div>

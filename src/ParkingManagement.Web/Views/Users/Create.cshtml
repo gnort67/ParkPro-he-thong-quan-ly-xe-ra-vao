@@ -1,0 +1,46 @@
+@{ ViewData["Title"] = "Thêm tài khoản"; }
+
+<div class="max-w-2xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/nguoi-dung" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Thêm tài khoản nhân sự</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Tạo tài khoản đăng nhập và phân quyền tương ứng.</p>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <form method="post" action="/nguoi-dung/them-moi" class="grid sm:grid-cols-2 gap-4">
+            @Html.AntiForgeryToken()
+            <div class="sm:col-span-2">
+                <label class="form-label">Họ và tên <span class="text-red-500">*</span></label>
+                <input type="text" name="fullName" required class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Email đăng nhập <span class="text-red-500">*</span></label>
+                <input type="email" name="email" required class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Mật khẩu <span class="text-red-500">*</span></label>
+                <input type="password" name="password" required minlength="6" class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Chức vụ</label>
+                <input type="text" name="position" class="form-input" placeholder="Ví dụ: Nhân viên trực cổng" />
+            </div>
+            <div>
+                <label class="form-label">Vai trò <span class="text-red-500">*</span></label>
+                <select name="role" required class="form-select">
+                    <option value="Staff">Nhân viên</option>
+                    <option value="Manager">Quản lý</option>
+                    <option value="Admin">Quản trị viên</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-2 pt-2 border-t border-slate-100 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Tạo tài khoản</button>
+                <a href="/nguoi-dung" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

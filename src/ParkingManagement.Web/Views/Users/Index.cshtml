@@ -1,0 +1,86 @@
+@model UserListVm
+@{
+    ViewData["Title"] = "Người dùng & phân quyền";
+    var roleLabel = new Dictionary<string,string> { {RoleNames.Admin,"Quản trị viên"}, {RoleNames.Manager,"Quản lý"}, {RoleNames.Staff,"Nhân viên"} };
+    var roleBadge = new Dictionary<string,string> { {RoleNames.Admin,"badge-red"}, {RoleNames.Manager,"badge-blue"}, {RoleNames.Staff,"badge-green"} };
+}
+
+<div class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Người dùng &amp; phân quyền</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Quản lý tài khoản nhân sự và vai trò truy cập hệ thống.</p>
+        </div>
+        <a href="/nguoi-dung/them-moi" class="btn btn-primary"><i class="bi bi-person-plus"></i> Thêm tài khoản</a>
+    </div>
+
+    <div class="card p-4">
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="search" value="@Model.Query.Search" placeholder="Tìm theo tên hoặc email..." class="form-input pl-9" />
+            </div>
+            <button class="btn btn-secondary"><i class="bi bi-funnel"></i> Lọc</button>
+        </form>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full data-table">
+                <thead>
+                    <tr>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>Chức vụ</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th class="text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Result.Items)
+                    {
+                        var role = Model.UserRoles.GetValueOrDefault(u.Id)?.FirstOrDefault() ?? RoleNames.Staff;
+                        <tr>
+                            <td class="font-medium text-slate-700 flex items-center gap-2.5 !border-t-0">
+                                <div class="w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center text-xs font-bold" style="background-color:#2563eb;">
+                                    @(u.FullName?.Substring(0,1).ToUpper() ?? "U")
+                                </div>
+                                @u.FullName
+                            </td>
+                            <td>@u.Email</td>
+                            <td>@(u.Position ?? "-")</td>
+                            <td><span class="badge @roleBadge[role]"><span class="badge-dot"></span>@roleLabel[role]</span></td>
+                            <td>
+                                @if (u.IsActive)
+                                {
+                                    <span class="badge badge-green"><span class="badge-dot"></span>Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-gray"><span class="badge-dot"></span>Khóa</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    <a href="/nguoi-dung/sua/@u.Id" class="btn btn-outline btn-sm" data-tooltip="Sửa"><i class="bi bi-pencil"></i></a>
+                                    <form method="post" action="/nguoi-dung/xoa/@u.Id" data-confirm="Xóa tài khoản '@u.FullName'?">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-danger btn-sm" data-tooltip="Xóa"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Result.Items.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-slate-400 py-10">Không có tài khoản phù hợp.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-4 pb-4">
+            @await Html.PartialAsync("_Pagination", PageInfo.From(Model.Result))
+        </div>
+    </div>
+</div>

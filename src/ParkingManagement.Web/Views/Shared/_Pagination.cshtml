@@ -1,0 +1,31 @@
+@model PageInfo
+<div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-1 pt-4 text-sm text-slate-500">
+    <p>
+        Hiển thị <span class="font-semibold text-slate-700">@(((Model.PageNumber - 1) * Model.PageSize) + 1)</span>
+        -
+        <span class="font-semibold text-slate-700">@(Math.Min(Model.PageNumber * Model.PageSize, Model.TotalItems))</span>
+        trong tổng số <span class="font-semibold text-slate-700">@Model.TotalItems</span> bản ghi
+    </p>
+    <div class="flex items-center gap-1.5" id="pagination-controls" data-current="@Model.PageNumber" data-total="@Model.TotalPages">
+        <button type="button" onclick="parkproGoToPage(1)" @(!Model.HasPrevious ? "disabled" : "") class="btn btn-outline btn-sm !px-2.5" data-tooltip="Trang đầu">
+            <i class="bi bi-chevron-double-left"></i>
+        </button>
+        <button type="button" onclick="parkproGoToPage(@(Model.PageNumber - 1))" @(!Model.HasPrevious ? "disabled" : "") class="btn btn-outline btn-sm !px-2.5">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="px-3 py-1.5 text-sm font-medium text-slate-600 bg-slate-50 rounded-lg">Trang @Model.PageNumber / @Model.TotalPages</span>
+        <button type="button" onclick="parkproGoToPage(@(Model.PageNumber + 1))" @(!Model.HasNext ? "disabled" : "") class="btn btn-outline btn-sm !px-2.5">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+        <button type="button" onclick="parkproGoToPage(@Model.TotalPages)" @(!Model.HasNext ? "disabled" : "") class="btn btn-outline btn-sm !px-2.5" data-tooltip="Trang cuối">
+            <i class="bi bi-chevron-double-right"></i>
+        </button>
+    </div>
+</div>
+<script>
+    function parkproGoToPage(page) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('page', page);
+        window.location.href = url.toString();
+    }
+</script>

@@ -1,0 +1,113 @@
+@model InvoiceListVm
+@{ ViewData["Title"] = "Hóa đơn"; }
+
+<div class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Hóa đơn</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Danh sách hóa đơn thu phí gửi xe.</p>
+        </div>
+        <a href="/hoa-don/xuat-csv" class="btn btn-outline"><i class="bi bi-download"></i> Xuất CSV</a>
+    </div>
+
+    <div class="card p-4">
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[200px]">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="search" value="@Model.Query.Search" placeholder="Tìm theo số HĐ, biển số, khách hàng..." class="form-input pl-9" />
+            </div>
+            <select name="status" class="form-select w-auto">
+                <option value="">Tất cả trạng thái</option>
+                <option value="0" selected="@(Model.Status == PaymentStatus.Unpaid)">Chưa thanh toán</option>
+                <option value="1" selected="@(Model.Status == PaymentStatus.Paid)">Đã thanh toán</option>
+                <option value="2" selected="@(Model.Status == PaymentStatus.Cancelled)">Đã huỷ</option>
+            </select>
+            <select name="method" class="form-select w-auto">
+                <option value="">Tất cả PT thanh toán</option>
+                <option value="0" selected="@(Model.Method == PaymentMethod.Cash)">Tiền mặt</option>
+                <option value="1" selected="@(Model.Method == PaymentMethod.BankTransfer)">Chuyển khoản</option>
+                <option value="2" selected="@(Model.Method == PaymentMethod.Card)">Thẻ / QR</option>
+            </select>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-input w-auto" data-tooltip="Từ ngày" />
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-input w-auto" data-tooltip="Đến ngày" />
+            <select name="pageSize" data-page-size-select class="form-select w-auto">
+                <option value="10" selected="@(Model.Query.PageSize==10)">10 / trang</option>
+                <option value="20" selected="@(Model.Query.PageSize==20)">20 / trang</option>
+                <option value="50" selected="@(Model.Query.PageSize==50)">50 / trang</option>
+            </select>
+            <button class="btn btn-secondary"><i class="bi bi-funnel"></i> Lọc</button>
+        </form>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full data-table">
+                <thead>
+                    <tr>
+                        <th>Số hóa đơn</th>
+                        <th>Biển số</th>
+                        <th>Khách hàng</th>
+                        <th class="cursor-pointer" onclick="parkproSort('amount')">Tổng tiền <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th>Thanh toán</th>
+                        <th class="cursor-pointer" onclick="parkproSort('date')">Ngày lập <i class="bi bi-arrow-down-up text-[10px]"></i></th>
+                        <th>Trạng thái</th>
+                        <th class="text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Result.Items)
+                    {
+                        <tr>
+                            <td class="font-medium text-slate-700"><a href="/hoa-don/chi-tiet/@i.Id" class="hover:text-blue-600">@i.InvoiceCode</a></td>
+                            <td>@i.ParkingSession?.Vehicle?.LicensePlate</td>
+                            <td>@(i.Customer?.FullName ?? "Khách vãng lai")</td>
+                            <td class="font-semibold text-slate-700">@i.TotalAmount.ToString("N0") đ</td>
+                            <td>
+                                @switch (i.PaymentMethod)
+                                {
+                                    case PaymentMethod.Cash:
+                                        <span><i class="bi bi-cash"></i> Tiền mặt</span>
+                                        break;
+                                    case PaymentMethod.BankTransfer:
+                                        <span><i class="bi bi-bank"></i> Chuyển khoản</span>
+                                        break;
+                                    default:
+                                        <span><i class="bi bi-credit-card"></i> Thẻ/QR</span>
+                                        break;
+                                }
+                            </td>
+                            <td>@i.IssuedDate.ToString("HH:mm dd/MM/yyyy")</td>
+                            <td>
+                                @if (i.Status == PaymentStatus.Paid)
+                                {
+                                    <span class="badge badge-green"><span class="badge-dot"></span>Đã thanh toán</span>
+                                }
+                                else if (i.Status == PaymentStatus.Unpaid)
+                                {
+                                    <span class="badge badge-yellow"><span class="badge-dot"></span>Chưa thanh toán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-gray"><span class="badge-dot"></span>Đã huỷ</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    <a href="/hoa-don/chi-tiet/@i.Id" class="btn btn-outline btn-sm" data-tooltip="Xem"><i class="bi bi-eye"></i></a>
+                                    <a href="/hoa-don/chi-tiet/@i.Id/xuat-pdf" class="btn btn-outline btn-sm" data-tooltip="Xuất PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Result.Items.Any())
+                    {
+                        <tr><td colspan="8" class="text-center text-slate-400 py-10">Không có hóa đơn phù hợp.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-4 pb-4">
+            @await Html.PartialAsync("_Pagination", PageInfo.From(Model.Result))
+        </div>
+    </div>
+</div>

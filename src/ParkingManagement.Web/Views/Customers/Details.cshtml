@@ -1,0 +1,63 @@
+@model Customer
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+    var typeLabels = new Dictionary<CustomerType,string> { {CustomerType.Walkin,"Vãng lai"}, {CustomerType.Member,"Thành viên"}, {CustomerType.Monthly,"Vé tháng"} };
+}
+
+<div class="max-w-4xl mx-auto space-y-5">
+    <div class="flex items-center gap-3">
+        <a href="/khach-hang" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"><i class="bi bi-arrow-left"></i></a>
+        <div class="flex-1">
+            <h1 class="text-xl font-bold text-slate-800">@Model.FullName</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Chi tiết thông tin khách hàng và phương tiện liên kết.</p>
+        </div>
+        <a href="/khach-hang/sua/@Model.Id" class="btn btn-outline"><i class="bi bi-pencil"></i> Sửa</a>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+        <div class="card p-5 sm:col-span-1 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-primary-600 text-white flex items-center justify-center text-2xl font-bold mx-auto mb-3" style="background-color:#2563eb;">
+                @Model.FullName.Substring(0,1).ToUpper()
+            </div>
+            <p class="font-bold text-slate-800">@Model.FullName</p>
+            <span class="badge badge-blue mt-2"><span class="badge-dot"></span>@typeLabels[Model.CustomerType]</span>
+        </div>
+        <div class="card p-5 sm:col-span-2">
+            <dl class="grid sm:grid-cols-2 gap-4 text-sm">
+                <div><dt class="text-slate-400 text-xs mb-1">Số điện thoại</dt><dd class="font-medium text-slate-700">@Model.Phone</dd></div>
+                <div><dt class="text-slate-400 text-xs mb-1">Email</dt><dd class="font-medium text-slate-700">@(Model.Email ?? "-")</dd></div>
+                <div><dt class="text-slate-400 text-xs mb-1">Địa chỉ</dt><dd class="font-medium text-slate-700">@(Model.Address ?? "-")</dd></div>
+                <div><dt class="text-slate-400 text-xs mb-1">Mã thẻ</dt><dd class="font-medium text-slate-700">@(Model.CardNumber ?? "-")</dd></div>
+                <div><dt class="text-slate-400 text-xs mb-1">Ngày đăng ký</dt><dd class="font-medium text-slate-700">@Model.RegisteredDate.ToString("dd/MM/yyyy")</dd></div>
+                <div><dt class="text-slate-400 text-xs mb-1">Trạng thái</dt><dd>@(Model.IsActive ? "Đang hoạt động" : "Ngừng hoạt động")</dd></div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-semibold text-slate-800">Phương tiện liên kết (@Model.Vehicles.Count)</h2>
+            <a href="/phuong-tien/them-moi" class="text-xs font-semibold text-blue-600">+ Thêm xe mới</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full data-table">
+                <thead><tr><th>Biển số</th><th>Loại xe</th><th>Hãng</th><th>Màu</th></tr></thead>
+                <tbody>
+                    @foreach (var v in Model.Vehicles)
+                    {
+                        <tr>
+                            <td class="font-medium text-slate-700"><a href="/phuong-tien/chi-tiet/@v.Id" class="hover:text-blue-600">@v.LicensePlate</a></td>
+                            <td>@v.VehicleType?.Name</td>
+                            <td>@v.Brand</td>
+                            <td>@v.Color</td>
+                        </tr>
+                    }
+                    @if (!Model.Vehicles.Any())
+                    {
+                        <tr><td colspan="4" class="text-center text-slate-400 py-8">Chưa có phương tiện nào.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

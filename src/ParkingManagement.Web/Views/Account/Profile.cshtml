@@ -1,0 +1,70 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    var roles = ViewBag.Roles as IList<string>;
+}
+
+<div class="max-w-3xl mx-auto space-y-5">
+    <div>
+        <h1 class="text-xl font-bold text-slate-800">Hồ sơ cá nhân</h1>
+        <p class="text-sm text-slate-400 mt-0.5">Quản lý thông tin tài khoản và bảo mật của bạn.</p>
+    </div>
+
+    <div class="card p-6">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 rounded-2xl bg-primary-600 text-white flex items-center justify-center text-2xl font-bold" style="background-color:#2563eb;">
+                @(Model.FullName?.Substring(0,1).ToUpper() ?? "U")
+            </div>
+            <div>
+                <p class="font-bold text-slate-800 text-lg">@Model.FullName</p>
+                <p class="text-sm text-slate-400">@Model.Email</p>
+                <span class="badge badge-blue mt-1"><span class="badge-dot"></span>@(roles?.FirstOrDefault() ?? "Người dùng")</span>
+            </div>
+        </div>
+
+        <form method="post" action="/tai-khoan/ho-so" class="grid sm:grid-cols-2 gap-4">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label">Họ và tên</label>
+                <input type="text" name="fullName" value="@Model.FullName" class="form-input" required />
+            </div>
+            <div>
+                <label class="form-label">Chức vụ</label>
+                <input type="text" name="position" value="@Model.Position" class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Số điện thoại</label>
+                <input type="text" name="phoneNumber" value="@Model.PhoneNumber" class="form-input" />
+            </div>
+            <div>
+                <label class="form-label">Email</label>
+                <input type="email" value="@Model.Email" class="form-input bg-slate-50" disabled />
+            </div>
+            <div class="sm:col-span-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card p-6">
+        <h2 class="font-semibold text-slate-800 mb-4">Đổi mật khẩu</h2>
+        <form method="post" action="/tai-khoan/doi-mat-khau" class="grid sm:grid-cols-3 gap-4">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label">Mật khẩu hiện tại</label>
+                <input type="password" name="currentPassword" class="form-input" required />
+            </div>
+            <div>
+                <label class="form-label">Mật khẩu mới</label>
+                <input type="password" name="newPassword" class="form-input" required minlength="6" />
+            </div>
+            <div>
+                <label class="form-label">Xác nhận mật khẩu mới</label>
+                <input type="password" name="confirmPassword" class="form-input" required minlength="6" />
+            </div>
+            <div class="sm:col-span-3">
+                <button type="submit" class="btn btn-secondary"><i class="bi bi-key"></i> Đổi mật khẩu</button>
+            </div>
+        </form>
+    </div>
+</div>
